@@ -97,8 +97,8 @@ def validate(root):
         for port in ports:
             integer(port, 1, 65535)
         require(len(set(ports)) == len(ports), "Duplicate endpoint port")
-    tunnel = root.get("russianTunnel")
-    if tunnel is not None:
+    if "russianTunnel" in root:
+        tunnel = root["russianTunnel"]
         require(isinstance(tunnel, dict), "Invalid Russian tunnel configuration")
         source = https(tunnel.get("countrySource"))
         require(source.hostname == "drakora.org" and source.path == "/cdn-cgi/trace", "Unexpected country lookup service")
@@ -109,6 +109,26 @@ def validate(root):
         relay_port = integer(tunnel.get("relayPort"), 1, 65535)
         require(direct_port in endpoints.get(direct, set()) and relay_port in endpoints.get(relay, set())
                 and (direct, direct_port) != (relay, relay_port), "Tunnel endpoints must be distinct approved addresses")
+        if "relays" in tunnel:
+            ids = set()
+            used_endpoints = set()
+            for item in sequence(tunnel, "relays", 8, empty=True):
+                require(isinstance(item, dict), "Invalid tunnel relay")
+                relay_id = item.get("id")
+                require(isinstance(relay_id, str) and re.fullmatch(r"[a-z0-9][a-z0-9-]{0,31}", relay_id)
+                        and relay_id not in ids, "Invalid or duplicate relay ID")
+                host = str(ipaddress.ip_address(item.get("host")))
+                port = integer(item.get("port"), 1, 65535)
+                require(port in endpoints.get(host, set()) and (host, port) != (direct, direct_port)
+                        and (host, port) not in used_endpoints, "Invalid or duplicate relay endpoint")
+                ids.add(relay_id)
+                used_endpoints.add((host, port))
+        if "autoCountries" in tunnel:
+            countries = sequence(tunnel, "autoCountries", 32, empty=True)
+            require(all(isinstance(code, str) and re.fullmatch("[A-Z]{2}", code) for code in countries)
+                    and len(set(countries)) == len(countries), "Invalid or duplicate automatic relay country")
+        if "autoFallbackToDirect" in tunnel:
+            require(type(tunnel["autoFallbackToDirect"]) is bool, "Invalid tunnel direct fallback")
         hosts = [domain(value) for value in sequence(tunnel, "entryHosts", 8)]
         require(len(hosts) == len(set(hosts)) and all(any(host == base or host.endswith("." + base)
                 for base in domains) for host in hosts), "Invalid tunnel entry host")

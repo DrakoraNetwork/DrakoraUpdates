@@ -71,6 +71,32 @@ class ConfigurationTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 CONFIG.validate(candidate)
 
+    def test_ordered_relay_lists_default_and_validate(self):
+        original = json.loads((ROOT / "network.json").read_text())
+        desired = original["russianTunnel"]
+        primary = {"id": "primary", "host": desired["relayHost"], "port": desired["relayPort"]}
+        secondary = {"id": "secondary", "host": "203.0.113.88", "port": 25569}
+        original["addresses"].append({"host": secondary["host"], "ports": [secondary["port"]]})
+        for relays in ([primary, secondary], [secondary, primary], [secondary], []):
+            desired.update(relays=relays, autoCountries=["RU", "KZ"], autoFallbackToDirect=True)
+            CONFIG.validate(original)
+
+        for key, invalid in (
+            ("relays", [primary, {**primary, "id": "same-host"}]),
+            ("relays", [primary, {**secondary, "id": "primary"}]),
+            ("relays", [{**secondary, "port": 1}]),
+            ("relays", [{**primary, "host": desired["directHost"], "port": desired["directPort"]}]),
+            ("relays", None),
+            ("autoCountries", ["RU", "RU"]),
+            ("autoCountries", ["ru"]),
+            ("autoFallbackToDirect", "true"),
+        ):
+            with self.subTest(key=key, invalid=invalid):
+                candidate = json.loads(json.dumps(original))
+                candidate["russianTunnel"][key] = invalid
+                with self.assertRaises(ValueError):
+                    CONFIG.validate(candidate)
+
 
 if __name__ == "__main__":
     unittest.main()
