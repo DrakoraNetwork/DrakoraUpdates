@@ -10,6 +10,7 @@ import re
 import subprocess
 import tempfile
 import urllib.parse
+import unicodedata
 
 MAX_BYTES = 256 * 1024
 VERSION = re.compile(r"(?:0|[1-9][0-9]{0,8})\.(?:0|[1-9][0-9]{0,8})\.(?:0|[1-9][0-9]{0,8})")
@@ -81,6 +82,106 @@ def sequence(root, name, maximum, empty=False):
     return values
 
 
+PACKS = {"prom2", "rh"}
+DAILY_GAMES = {"creeper_run", "flappy_chicken", "minecart_rush"}
+ARCADE_GAMES = DAILY_GAMES | {
+    "blaze_blaster", "skeleton_defense", "sheep_sweep", "piggy_crossing", "blockfall", "block_crafter",
+    "ore_fusion", "slime_jump", "slime_smash", "mob_merge", "potion_pop", "mole_miner", "ore_tac_toe",
+    "four_to_craft", "shipwreck_showdown", "block_checkers", "mob_chess",
+}
+
+
+def boolean(value):
+    require(type(value) is bool, "Expected a boolean")
+
+
+def identifier(value, maximum):
+    require(isinstance(value, str) and len(value) <= maximum and re.fullmatch(r"[a-z0-9][a-z0-9_-]*", value),
+            "Invalid runtime policy ID")
+
+
+def display_text(value, maximum):
+    require(isinstance(value, str) and len(value) <= maximum
+            and all(unicodedata.category(character) not in {"Cc", "Cf", "Cs", "Zl", "Zp"} for character in value),
+            "Expected plain single-line text")
+
+
+def list_of(value, limit, validate_item):
+    require(isinstance(value, list) and len(value) <= limit, "Invalid runtime policy list")
+    for item in value:
+        validate_item(item)
+    require(len(value) == len(set(value)), "Duplicate runtime policy list item")
+
+
+def map_of(value, limit, validate_key, validate_item):
+    require(isinstance(value, dict) and len(value) <= limit, "Invalid runtime policy object")
+    for key, item in value.items():
+        validate_key(key)
+        validate_item(item)
+
+
+def destination(value):
+    if value != "*":
+        identifier(value, 32)
+
+
+def region(value):
+    identifier(value, 16)
+
+
+def known_id(value, allowed):
+    require(isinstance(value, str) and value in allowed, "Unknown runtime policy ID")
+
+
+def pack_switches(value):
+    map_of(value, 2, lambda key: known_id(key, PACKS), boolean)
+
+
+def daily_targets(value):
+    map_of(value, 3, lambda key: known_id(key, DAILY_GAMES), lambda target: integer(target, 1, 1000000))
+    require(value.get("creeper_run", 1000) >= 1000, "Creeper Run requires at least 1000 points")
+
+
+RUNTIME_SETTINGS = {
+    "regionalRoutingEnabled": boolean,
+    "preferredProxyByDestination": lambda value: map_of(value, 32, destination, region),
+    "fallbackProxiesByDestination": lambda value: map_of(value, 32, destination, lambda items: list_of(items, 4, region)),
+    "blockedProxiesByDestination": lambda value: map_of(value, 32, destination, lambda items: list_of(items, 4, region)),
+    "pausedDestinations": lambda value: list_of(value, 32, lambda item: identifier(item, 32)),
+    "maintenanceMessage": lambda value: display_text(value, 240),
+    "routeProbeTimeoutMs": lambda value: integer(value, 1000, 12000),
+    "allowLocalOnProbeFailure": boolean,
+    "hubMapIsolation": pack_switches,
+    "hubWaypointIsolation": pack_switches,
+    "hubAccessoryGuard": pack_switches,
+    "hubRollGuard": pack_switches,
+    "hubSkillHudGuard": pack_switches,
+    "emiReload": pack_switches,
+    "guidebookReload": pack_switches,
+    "diagnosticsVerbose": boolean,
+    "autoSupportUpload": boolean,
+    "pingSampleIntervalMs": lambda value: integer(value, 500, 10000),
+    "supportHints": lambda value: map_of(value, 20, lambda key: identifier(key, 40), lambda hint: display_text(hint, 240)),
+    "disabledArcadeGames": lambda value: list_of(value, 20, lambda key: known_id(key, ARCADE_GAMES)),
+    "arcadeDuelsEnabled": boolean,
+    "dailyChallengeTargets": daily_targets,
+    "dailyChallengeRewards": lambda value: map_of(
+        value, 3, lambda key: known_id(key, DAILY_GAMES), lambda reward: integer(reward, 0, 25)),
+    "hubWelcome": lambda value: display_text(value, 240),
+    "arcadeMenuTitle": lambda value: display_text(value, 48),
+}
+
+
+def validate_runtime(policy):
+    require(isinstance(policy, dict) and len(policy) <= len(RUNTIME_SETTINGS), "Invalid runtimePolicy object")
+    for key, value in policy.items():
+        require(key in RUNTIME_SETTINGS, "Unknown runtime setting: " + key)
+        try:
+            RUNTIME_SETTINGS[key](value)
+        except ValueError as invalid:
+            raise ValueError("Invalid runtime setting: " + key + ". " + str(invalid)) from invalid
+
+
 def validate(root):
     require(isinstance(root, dict), "Expected configuration object")
     integer(root.get("schemaVersion"), 1, 1)
@@ -97,8 +198,8 @@ def validate(root):
         for port in ports:
             integer(port, 1, 65535)
         require(len(set(ports)) == len(ports), "Duplicate endpoint port")
-    tunnel = root.get("russianTunnel")
-    if tunnel is not None:
+    if "russianTunnel" in root:
+        tunnel = root["russianTunnel"]
         require(isinstance(tunnel, dict), "Invalid Russian tunnel configuration")
         source = https(tunnel.get("countrySource"))
         require(source.hostname == "drakora.org" and source.path == "/cdn-cgi/trace", "Unexpected country lookup service")
@@ -109,6 +210,26 @@ def validate(root):
         relay_port = integer(tunnel.get("relayPort"), 1, 65535)
         require(direct_port in endpoints.get(direct, set()) and relay_port in endpoints.get(relay, set())
                 and (direct, direct_port) != (relay, relay_port), "Tunnel endpoints must be distinct approved addresses")
+        if "relays" in tunnel:
+            ids = set()
+            used_endpoints = set()
+            for item in sequence(tunnel, "relays", 8, empty=True):
+                require(isinstance(item, dict), "Invalid tunnel relay")
+                relay_id = item.get("id")
+                require(isinstance(relay_id, str) and re.fullmatch(r"[a-z0-9][a-z0-9-]{0,31}", relay_id)
+                        and relay_id not in ids, "Invalid or duplicate relay ID")
+                host = str(ipaddress.ip_address(item.get("host")))
+                port = integer(item.get("port"), 1, 65535)
+                require(port in endpoints.get(host, set()) and (host, port) != (direct, direct_port)
+                        and (host, port) not in used_endpoints, "Invalid or duplicate relay endpoint")
+                ids.add(relay_id)
+                used_endpoints.add((host, port))
+        if "autoCountries" in tunnel:
+            countries = sequence(tunnel, "autoCountries", 32, empty=True)
+            require(all(isinstance(code, str) and re.fullmatch("[A-Z]{2}", code) for code in countries)
+                    and len(set(countries)) == len(countries), "Invalid or duplicate automatic relay country")
+        if "autoFallbackToDirect" in tunnel:
+            require(type(tunnel["autoFallbackToDirect"]) is bool, "Invalid tunnel direct fallback")
         hosts = [domain(value) for value in sequence(tunnel, "entryHosts", 8)]
         require(len(hosts) == len(set(hosts)) and all(any(host == base or host.endswith("." + base)
                 for base in domains) for host in hosts), "Invalid tunnel entry host")
@@ -143,6 +264,8 @@ def validate(root):
         uri = https(release["curseforgeUrl"])
         require(uri.hostname == project.hostname and re.fullmatch(re.escape(project.path) + r"/files/[1-9][0-9]*", uri.path),
                 "Release must link to the selected CurseForge project")
+    if "runtimePolicy" in root:
+        validate_runtime(root["runtimePolicy"])
     return root
 
 
