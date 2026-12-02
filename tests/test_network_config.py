@@ -15,6 +15,54 @@ class ConfigurationTests(unittest.TestCase):
     def test_published_candidate_verifies(self):
         CONFIG.verify(ROOT)
 
+    def test_all_twenty_five_runtime_settings_are_validated(self):
+        policy = {
+            "regionalRoutingEnabled": True,
+            "preferredProxyByDestination": {"*": "na", "terra": "eu"},
+            "fallbackProxiesByDestination": {"terra": ["na", "eu"]},
+            "blockedProxiesByDestination": {"void": ["eu"]},
+            "pausedDestinations": ["luna"],
+            "maintenanceMessage": "Luna is restarting",
+            "routeProbeTimeoutMs": 5000,
+            "allowLocalOnProbeFailure": True,
+            "hubMapIsolation": {"prom2": True, "rh": False},
+            "hubWaypointIsolation": {"prom2": False},
+            "hubAccessoryGuard": {"rh": True},
+            "hubRollGuard": {},
+            "hubSkillHudGuard": {"prom2": True},
+            "emiReload": {"prom2": True},
+            "guidebookReload": {"rh": False},
+            "diagnosticsVerbose": True,
+            "autoSupportUpload": False,
+            "pingSampleIntervalMs": 2000,
+            "supportHints": {"pv-timeout": "Send the support ID"},
+            "disabledArcadeGames": ["mob_chess", "creeper_run"],
+            "arcadeDuelsEnabled": False,
+            "dailyChallengeTargets": {"creeper_run": 1200},
+            "dailyChallengeRewards": {"minecart_rush": 0},
+            "hubWelcome": "Welcome to Hub",
+            "arcadeMenuTitle": "Winter Arcade",
+        }
+        self.assertEqual(set(policy), set(CONFIG.RUNTIME_SETTINGS))
+        self.assertEqual(len(policy), 25)
+        complete = json.loads((ROOT / "network.json").read_bytes())
+        complete["runtimePolicy"] = policy
+        CONFIG.validate(complete)
+        for key, value in {
+            "unrecognizedSetting": True,
+            "autoSupportUpload": "false",
+            "routeProbeTimeoutMs": 0,
+            "preferredProxyByDestination": {"terra": "unknown.example"},
+            "fallbackProxiesByDestination": {"terra": ["na", "na"]},
+            "hubMapIsolation": {"unknown": True},
+            "supportHints": {"pv-timeout": "multi\nline"},
+            "disabledArcadeGames": ["unknown_game"],
+            "dailyChallengeTargets": {"creeper_run": 999},
+            "dailyChallengeRewards": {"minecart_rush": 26},
+        }.items():
+            with self.subTest(key=key), self.assertRaises(ValueError):
+                CONFIG.validate({**complete, "runtimePolicy": {**policy, key: value}})
+
     def test_unsigned_edit_and_duplicate_keys_are_rejected(self):
         with self.assertRaises(ValueError):
             CONFIG.document(b'{"revision":1,"revision":2}')
