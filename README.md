@@ -88,7 +88,7 @@ Use lowercase backend IDs such as `terra`, `luna`, and `hub`. Routing maps also 
 | `pausedDestinations` | Pauses new joins and transfers into listed destinations. Defaults to empty. Players already there can continue playing. |
 | `maintenanceMessage` | Plain text for a paused or blocked join, up to 240 characters. Defaults to a generic unavailability message. |
 | `routeProbeTimeoutMs` | Velocity's regional route preparation deadline, 1,000–12,000 ms. Default 12,000 ms. |
-| `allowLocalOnProbeFailure` | After a failed regional probe, allow a separately verified local backend under the existing mode-aware transfer protocol. Default `false`. |
+| `allowLocalOnProbeFailure` | After a failed regional probe, allow a separately verified local backend under the existing mode-aware transfer protocol. Production defaults to `true` to preserve the existing recovery path. |
 | `hubMapIsolation` | Separate Xaero world-map storage for Hub, per pack. Default `true`. |
 | `hubWaypointIsolation` | Separate Hub minimap and waypoint handling, per pack. Default `true`. |
 | `hubAccessoryGuard` | Hub accessory compatibility for Prom2 Trinkets/Accessories or RH Curios, per pack. Default `true`. |
