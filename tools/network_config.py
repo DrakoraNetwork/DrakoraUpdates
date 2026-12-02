@@ -140,16 +140,26 @@ def validate(root):
                 allowed |= (len(suffix) == 2 and re.fullmatch(r"[A-Za-z0-9._-]{1,128}", suffix[0])
                             and suffix[0] not in (".", "..") and suffix[1] == release["fileName"])
         require(allowed, "Release download is outside signed download roots")
-        uri = https(release["curseforgeUrl"])
-        require(uri.hostname == project.hostname and re.fullmatch(re.escape(project.path) + r"/files/[1-9][0-9]*", uri.path),
-                "Release must link to the selected CurseForge project")
+        startup_only = release.get("startupOnly", False)
+        require(type(startup_only) is bool, "Invalid startup-only release flag")
+        if startup_only:
+            require("curseforgeUrl" not in release, "Startup-only releases are distributed through GitHub")
+        else:
+            uri = https(release["curseforgeUrl"])
+            require(uri.hostname == project.hostname and re.fullmatch(re.escape(project.path) + r"/files/[1-9][0-9]*", uri.path),
+                    "Release must link to the selected CurseForge project")
     return root
+
+
+def legacy_feed(config):
+    releases = [release for release in config["releases"] if not release.get("startupOnly", False)]
+    return {"schemaVersion": 1, "releases": releases}
 
 
 def verify(root):
     payload = (root / "network.json").read_bytes()
     require(len(payload) <= 128 * 1024, "Signed payload exceeds size limit")
-    validate(document(payload))
+    config = validate(document(payload))
     envelope = document((root / "network.signed.json").read_bytes())
     integer(envelope.get("schemaVersion"), 1, 1)
     require(base64.b64decode(envelope["payload"], validate=True) == payload, "Signed payload differs from network.json")
@@ -162,8 +172,8 @@ def verify(root):
         subprocess.run(["openssl", "pkeyutl", "-verify", "-pubin", "-keyform", "DER", "-inkey",
                         str(root / "network-config.pub"), "-rawin", "-in", str(path / "payload"),
                         "-sigfile", str(path / "signature")], check=True, capture_output=True)
-    expected = {"schemaVersion": 1, "releases": document(payload)["releases"]}
-    require(document((root / "updates.json").read_bytes()) == expected, "Legacy feed does not match the signed release catalog")
+    require(document((root / "updates.json").read_bytes()) == legacy_feed(config),
+            "Legacy feed does not match the signed release catalog")
 
 
 def sign(root, key):
@@ -181,7 +191,7 @@ def sign(root, key):
     envelope = {"schemaVersion": 1, "payload": base64.b64encode(payload).decode("ascii"),
                 "signature": base64.b64encode(signature).decode("ascii")}
     (root / "network.signed.json").write_text(json.dumps(envelope, indent=2) + "\n")
-    (root / "updates.json").write_text(json.dumps({"schemaVersion": 1, "releases": config["releases"]}, indent=2) + "\n")
+    (root / "updates.json").write_text(json.dumps(legacy_feed(config), indent=2) + "\n")
     verify(root)
 
 
