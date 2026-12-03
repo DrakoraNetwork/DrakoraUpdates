@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "revision": 2026120302,
+  "revision": 2026120303,
   "domains": [
     "drakora.org",
     "drakora-network.net"
@@ -56,22 +56,22 @@
       "loader": "fabric",
       "minecraft": "1.20.1",
       "version": "0.3.1",
-      "build": 2026120302,
+      "build": 2026120303,
       "fileName": "PVelocity-Prom2-Patch-0.3.1.jar",
-      "size": 715234,
-      "sha256": "d66c7996c56f2195d828c1d48f812cde72f56ab520f2689276631839643dbbe7",
-      "downloadUrl": "https://github.com/DrakoraNetwork/DrakoraUpdates/releases/download/arcade-0.3.1-leaderboards/PVelocity-Prom2-Patch-0.3.1.jar",
+      "size": 722681,
+      "sha256": "30f27f9f7b1eada3ad45e66d9e22f17b41d18b77c7bbc0ec5d1b7a5a97a67345",
+      "downloadUrl": "https://github.com/DrakoraNetwork/DrakoraUpdates/releases/download/arcade-0.3.1-gameplay/PVelocity-Prom2-Patch-0.3.1.jar",
       "startupOnly": true
     },
     {
       "loader": "forge",
       "minecraft": "1.20.1",
       "version": "0.3.1",
-      "build": 2026120302,
+      "build": 2026120303,
       "fileName": "PVelocity-RH-Patch-0.3.1.jar",
-      "size": 739946,
-      "sha256": "500cce0ca09d349ecda7dc8dc6683e1b6de7db2524b3f4d88717c9e267cd1822",
-      "downloadUrl": "https://github.com/DrakoraNetwork/DrakoraUpdates/releases/download/arcade-0.3.1-leaderboards/PVelocity-RH-Patch-0.3.1.jar",
+      "size": 747244,
+      "sha256": "b7738f54e6e063d5dd02a9024a0397c0dc18b6753f4b57b43e60301dae181056",
+      "downloadUrl": "https://github.com/DrakoraNetwork/DrakoraUpdates/releases/download/arcade-0.3.1-gameplay/PVelocity-RH-Patch-0.3.1.jar",
       "startupOnly": true
     }
   ],
