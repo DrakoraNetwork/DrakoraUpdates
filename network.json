@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "revision": 2026111404,
+  "revision": 2026120301,
   "domains": [
     "drakora.org",
     "drakora-network.net"
@@ -51,7 +51,30 @@
     "https://github.com/DrakoraNetwork/DrakoraUpdates/releases/download/"
   ],
   "curseforgeProject": "https://www.curseforge.com/minecraft/mc-mods/progressivevelocity",
-  "releases": [],
+  "releases": [
+    {
+      "loader": "fabric",
+      "minecraft": "1.20.1",
+      "version": "0.3.1",
+      "build": 2026120301,
+      "fileName": "PVelocity-Prom2-Patch-0.3.1.jar",
+      "size": 714188,
+      "sha256": "dea76f9871152b6059a6e2f0e1a9d2aebc40b92025f97bb625a8d4d009afe610",
+      "downloadUrl": "https://github.com/DrakoraNetwork/DrakoraUpdates/releases/download/arcade-0.3.1/PVelocity-Prom2-Patch-0.3.1.jar",
+      "startupOnly": true
+    },
+    {
+      "loader": "forge",
+      "minecraft": "1.20.1",
+      "version": "0.3.1",
+      "build": 2026120301,
+      "fileName": "PVelocity-RH-Patch-0.3.1.jar",
+      "size": 738910,
+      "sha256": "6a5ad4f851270e86c179d7464aeeb5cc327323534fdae95beb4e9da090a89a3c",
+      "downloadUrl": "https://github.com/DrakoraNetwork/DrakoraUpdates/releases/download/arcade-0.3.1/PVelocity-RH-Patch-0.3.1.jar",
+      "startupOnly": true
+    }
+  ],
   "downloadRedirectHosts": [
     "release-assets.githubusercontent.com",
     "objects.githubusercontent.com"

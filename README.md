@@ -28,9 +28,9 @@ The previous public configuration URL remains a signed bootstrap recovery source
 | `curseforgeProject` | Official CurseForge project URL used to validate release links. |
 | `releases` | Published player releases. An empty array advertises no update. |
 
-A release records `loader`, `minecraft`, `version`, `build`, `fileName`, `size`, `sha256`, `downloadUrl`, and `curseforgeUrl`. `build` permits a rebuilt patch to update an older build with the same mod version. Its value must match the JAR's embedded `assets/progressivevelocity/release.properties`. Downloads must use the matching loader, Minecraft version, archive identity, byte count, checksum and signed location.
+A release records `loader`, `minecraft`, `version`, `fileName`, `size`, `sha256`, and `downloadUrl`. The optional `build` number distinguishes patches with the same version. Legacy clients match it against the JAR's embedded `assets/progressivevelocity/release.properties`. Downloads must use the matching loader, Minecraft version, archive identity, byte count, checksum and signed location.
 
-`updates.json` mirrors the release catalog for older updater implementations. It does not change their endpoint trust rules. Do not add releases until both their download and CurseForge file page exist.
+`updates.json` lists releases for older updater implementations. These releases require both a GitHub download and a CurseForge file page. A GitHub release marked `"startupOnly": true` omits `curseforgeUrl` and appears only in the signed catalog used by the startup bootstrap.
 
 ## Publish a configuration change
 
