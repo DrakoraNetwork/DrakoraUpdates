@@ -61,6 +61,24 @@ class ConfigurationTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             CONFIG.validate(value)
 
+    def test_startup_only_release_is_excluded_from_legacy_feed(self):
+        config = json.loads((ROOT / "network.json").read_text())
+        name = "PVelocity-Prom2-Patch-0.3.1.jar"
+        release = {"loader": "fabric", "minecraft": "1.20.1", "version": "0.3.1", "fileName": name,
+                   "size": 1024, "sha256": "a" * 64,
+                   "downloadUrl": config["downloadRoots"][0] + "prom2-0.3.1/" + name}
+        legacy_name = "PVelocity-Prom2-Patch-0.2.12.jar"
+        legacy = {**release, "version": "0.2.12", "fileName": legacy_name,
+                  "downloadUrl": config["downloadRoots"][0] + "prom2-0.2.12/" + legacy_name,
+                  "curseforgeUrl": config["curseforgeProject"] + "/files/12345"}
+        release["startupOnly"] = True
+        config["releases"] = [release, legacy]
+        CONFIG.validate(config)
+        self.assertEqual(CONFIG.legacy_feed(config), {"schemaVersion": 1, "releases": [legacy]})
+        release["startupOnly"] = "true"
+        with self.assertRaises(ValueError):
+            CONFIG.validate(config)
+
     def test_russian_tunnel_requires_approved_distinct_endpoints(self):
         original = json.loads((ROOT / "network.json").read_text())
         CONFIG.validate(original)
