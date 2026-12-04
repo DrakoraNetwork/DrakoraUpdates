@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "revision": 2026120403,
+  "revision": 2026120404,
   "domains": [
     "drakora.org",
     "drakora-network.net"
@@ -56,22 +56,22 @@
       "loader": "fabric",
       "minecraft": "1.20.1",
       "version": "0.3.2",
-      "build": 2026120403,
+      "build": 2026120404,
       "fileName": "PVelocity-Prom2-Patch-0.3.2.jar",
-      "size": 741783,
-      "sha256": "d3b06fa46888ddba20b3231945a17145f435d06b5ea345e79a8f2ea0c1b5962c",
-      "downloadUrl": "https://github.com/DrakoraNetwork/DrakoraUpdates/releases/download/pvelocity-0.3.2/PVelocity-Prom2-Patch-0.3.2.jar",
+      "size": 750008,
+      "sha256": "1c20d84c0380feaa2c66b8a7cb08170f67057901ade8cea738dfa2c5db46667d",
+      "downloadUrl": "https://github.com/DrakoraNetwork/DrakoraUpdates/releases/download/pvelocity-0.3.2-2026120404/PVelocity-Prom2-Patch-0.3.2.jar",
       "startupOnly": true
     },
     {
       "loader": "forge",
       "minecraft": "1.20.1",
       "version": "0.3.2",
-      "build": 2026120403,
+      "build": 2026120404,
       "fileName": "PVelocity-RH-Patch-0.3.2.jar",
-      "size": 765731,
-      "sha256": "8ad3c6f020aa7ac2488dfde450d58adf7e99acc0ddeb607174c14775a942a511",
-      "downloadUrl": "https://github.com/DrakoraNetwork/DrakoraUpdates/releases/download/pvelocity-0.3.2/PVelocity-RH-Patch-0.3.2.jar",
+      "size": 773842,
+      "sha256": "f271dc31b3de83efbc0319b9b3a18cbf2615b2f471f73b7661806b5690f31239",
+      "downloadUrl": "https://github.com/DrakoraNetwork/DrakoraUpdates/releases/download/pvelocity-0.3.2-2026120404/PVelocity-RH-Patch-0.3.2.jar",
       "startupOnly": true
     }
   ],
