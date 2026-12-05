@@ -58,4 +58,17 @@ The running JAR stays untouched on every operating system. A separate installer 
 
 PVelocity 0.2.8 can use the optional signed `russianTunnel` settings. Auto mode checks the connection country through Drakora's HTTPS trace endpoint and selects the alternate entry only for `RU`. The direct EU endpoint remains unchanged. Players can use `/pvelocity route auto`, `/pvelocity route direct`, or `/pvelocity route tunnel` while connected to Drakora. A reconnect applies a changed preference. Country detection reflects the public connection address and can differ when a VPN is in use.
 
+### Relay policy for PVelocity 0.2.12 and later
+
+| Field in `russianTunnel` | Meaning |
+| --- | --- |
+| `relays` | Ordered list of up to eight objects with `id`, numeric `host`, and `port`. Put the preferred endpoint first. Use unique lowercase IDs and distinct endpoints from `addresses`. An empty list disables tunneling for 0.2.12 and later. Omitting the list uses the legacy relay. |
+| `autoCountries` | Up to 32 unique two-letter uppercase country codes. The default is `["RU"]`. An empty list disables automatic selection while allowing a manual tunnel preference. |
+| `autoFallbackToDirect` | Defaults to `false`. Enable this to let Auto use the direct route when no configured relay answers the bounded Minecraft status check. Manual Tunnel keeps trying the preferred relay when no relay can be verified. |
+| `relayHost` and `relayPort` | Legacy endpoint used by PVelocity 0.2.8 through 0.2.11. Keep this pair approved while supporting those clients. Remove the entire `russianTunnel` object to disable tunneling across supported versions. |
+
+To add or replace a relay, provision it first, add its numeric IP and port to `addresses`, and set its position in `relays`. To remove a relay, remove that entry and update the legacy endpoint if it uses the same address. Remove the old address from `addresses` once it has no remaining role. Increase the revision and publish the signed update. Installed clients refresh the policy before a supported connection and periodically while connected. Existing sessions switch on their next connection.
+
+For multiple relays, the client tries the first endpoint that answers a bounded Minecraft status check. Each connection decision lists the policy revision, selected route, reason, and any earlier relays that did not answer. The same information appears in the client's disconnect diagnostics.
+
 The relay is a fixed Minecraft destination, not a general VPN or open proxy. Relay transport to EU requires mutual TLS. The EU ingress accepts forwarded source addresses only after that authentication. Country lookup failure keeps the direct connection; the manual preference remains available. No country or player IP is stored in the preference file.
