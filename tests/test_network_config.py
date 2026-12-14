@@ -92,3 +92,28 @@ class ConfigurationTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+    def test_neoforge_1_21_1_atm10_release_target(self):
+        config = json.loads((ROOT / "network.json").read_text())
+        name = "PVelocity-ATM10-Patch-0.3.2.jar"
+        release = {
+            "loader": "neoforge",
+            "minecraft": "1.21.1",
+            "version": "0.3.2",
+            "build": 2026121401,
+            "fileName": name,
+            "size": 615993,
+            "sha256": "162c9680f53260e4689988fdbb84d7a8653a058ead651b23eb467dd8967cbdec",
+            "downloadUrl": config["downloadRoots"][0] + "pvelocity-0.3.2-2026121401/" + name,
+            "startupOnly": True,
+        }
+        config["releases"] = [release]
+        CONFIG.validate(config)
+
+        wrong_mc = {**release, "minecraft": "1.20.1"}
+        with self.assertRaises(ValueError):
+            CONFIG.validate({**config, "releases": [wrong_mc]})
+
+        wrong_prefix = {**release, "fileName": "PVelocity-RH-Patch-0.3.2.jar"}
+        with self.assertRaises(ValueError):
+            CONFIG.validate({**config, "releases": [wrong_prefix]})
