@@ -122,12 +122,17 @@ def validate(root):
     project = https(root["curseforgeProject"])
     require(project.hostname == "www.curseforge.com" and re.fullmatch(r"/minecraft/mc-mods/[a-z0-9-]+", project.path),
             "Invalid CurseForge project")
+    release_targets = {
+        ("forge", "1.20.1"): "PVelocity-RH-Patch-",
+        ("fabric", "1.20.1"): "PVelocity-Prom2-Patch-",
+        ("neoforge", "1.21.1"): "PVelocity-ATM10-Patch-",
+    }
     for release in sequence(root, "releases", 128, empty=True):
         require(isinstance(release, dict), "Invalid release")
-        require(release.get("loader") in ("forge", "fabric") and release.get("minecraft") == "1.20.1", "Unsupported release target")
+        prefix = release_targets.get((release.get("loader"), release.get("minecraft")))
+        require(prefix is not None, "Unsupported release target")
         version = release.get("version")
         require(isinstance(version, str) and VERSION.fullmatch(version), "Invalid release version")
-        prefix = "PVelocity-RH-Patch-" if release["loader"] == "forge" else "PVelocity-Prom2-Patch-"
         require(release.get("fileName") == prefix + version + ".jar", "Wrong release filename")
         integer(release.get("size"), 1, 8 * 1024 * 1024)
         integer(release.get("build", 0), 0, 9223372036854775807)

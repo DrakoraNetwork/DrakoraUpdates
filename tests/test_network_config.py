@@ -79,6 +79,33 @@ class ConfigurationTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             CONFIG.validate(config)
 
+    def test_neoforge_atm10_release_target_validation(self):
+        config = json.loads((ROOT / "network.json").read_text())
+        name = "PVelocity-ATM10-Patch-0.3.2.jar"
+        valid = {
+            "loader": "neoforge",
+            "minecraft": "1.21.1",
+            "version": "0.3.2",
+            "build": 2026121401,
+            "fileName": name,
+            "size": 1024,
+            "sha256": "b" * 64,
+            "downloadUrl": config["downloadRoots"][0] + "pvelocity-atm10-0.3.2-2026121401/" + name,
+            "startupOnly": True,
+        }
+        config["releases"] = [valid]
+        CONFIG.validate(config)
+        self.assertEqual(CONFIG.legacy_feed(config), {"schemaVersion": 1, "releases": []})
+        for field, bad_value in [
+            ("minecraft", "1.20.1"),
+            ("loader", "forge"),
+            ("fileName", "PVelocity-RH-Patch-0.3.2.jar"),
+        ]:
+            invalid = {**valid, field: bad_value}
+            config["releases"] = [invalid]
+            with self.assertRaises(ValueError):
+                CONFIG.validate(config)
+
     def test_russian_tunnel_requires_approved_distinct_endpoints(self):
         original = json.loads((ROOT / "network.json").read_text())
         CONFIG.validate(original)
