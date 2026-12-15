@@ -89,10 +89,6 @@ class ConfigurationTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 CONFIG.validate(candidate)
 
-
-if __name__ == "__main__":
-    unittest.main()
-
     def test_neoforge_1_21_1_atm10_release_target(self):
         config = json.loads((ROOT / "network.json").read_text())
         name = "PVelocity-ATM10-Patch-0.3.2.jar"
@@ -117,3 +113,40 @@ if __name__ == "__main__":
         wrong_prefix = {**release, "fileName": "PVelocity-RH-Patch-0.3.2.jar"}
         with self.assertRaises(ValueError):
             CONFIG.validate({**config, "releases": [wrong_prefix]})
+
+    def test_staff_pack_validation_and_backwards_compatibility(self):
+        config = json.loads((ROOT / "network.json").read_text())
+        staff_name = "DrakoraStaffClient-NeoForge-0.2.0.jar"
+        config["staffPack"] = {
+            "schemaVersion": 1,
+            "matchUuidHashes": ["a" * 64],
+            "matchNameHashes": ["b" * 64],
+            "releases": [
+                {
+                    "loader": "neoforge",
+                    "minecraft": "1.21.1",
+                    "version": "0.2.0",
+                    "build": 2026121501,
+                    "fileName": staff_name,
+                    "size": 28 * 1024 * 1024,
+                    "sha256": "c" * 64,
+                    "downloadUrl": config["downloadRoots"][0] + "staffclient-0.2.0-2026121501/" + staff_name,
+                }
+            ],
+        }
+        CONFIG.validate(config)
+        self.assertNotIn("staffPack", CONFIG.legacy_feed(config))
+
+        bad_size = json.loads(json.dumps(config))
+        bad_size["staffPack"]["releases"][0]["size"] = 65 * 1024 * 1024
+        with self.assertRaises(ValueError):
+            CONFIG.validate(bad_size)
+
+        bad_hash = json.loads(json.dumps(config))
+        bad_hash["staffPack"]["matchUuidHashes"] = ["NOT_HEX"]
+        with self.assertRaises(ValueError):
+            CONFIG.validate(bad_hash)
+
+
+if __name__ == "__main__":
+    unittest.main()

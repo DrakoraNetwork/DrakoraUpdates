@@ -1,6 +1,6 @@
 # Drakora client configuration
 
-Public network configuration and release metadata for the Drakora player mod on Minecraft 1.20.1. Player mod source remains private. Internal staff mods and private signing keys are not distributed here.
+Public network configuration and release metadata for the Drakora player mod and staff client packs on Minecraft 1.20.1 and 1.21.1. Mod source and private signing keys remain private.
 
 Clients supporting signed configuration fetch [network.signed.json](https://raw.githubusercontent.com/DrakoraNetwork/DrakoraUpdates/main/network.signed.json) at startup, before opening a new connection, and periodically while running. A connector waits at most 4.5 seconds for a refresh. Network requests run outside the render and packet threads. Unavailable or invalid responses preserve the last verified configuration, with a bundled configuration available for the first offline launch.
 
@@ -27,6 +27,7 @@ The previous public configuration URL remains a signed bootstrap recovery source
 | `downloadRedirectHosts` | HTTPS hosts allowed to serve redirected release assets. |
 | `curseforgeProject` | Official CurseForge project URL used to validate release links. |
 | `releases` | Published player releases. An empty array advertises no update. |
+| `staffPack` | Optional staff client pack catalog (`matchUuidHashes`, `matchNameHashes`, and per-loader `releases`). Verified PVelocity `0.3.3+` clients auto-sync the matching JAR only for matched/server-verified staff accounts, while `DrakoraStaffClient 0.2.1+` refuses to enable its features without live Velocity staff confirmation. |
 
 A release records `loader`, `minecraft`, `version`, `fileName`, `size`, `sha256`, and `downloadUrl`. The optional `build` number distinguishes patches with the same version. Legacy clients match it against the JAR's embedded `assets/progressivevelocity/release.properties`. Downloads must use the matching loader, Minecraft version, archive identity, byte count, checksum and signed location.
 

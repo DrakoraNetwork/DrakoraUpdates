@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "revision": 2026121403,
+  "revision": 2026121404,
   "domains": [
     "drakora.org",
     "drakora-network.net"
@@ -68,33 +68,33 @@
       "loader": "fabric",
       "minecraft": "1.20.1",
       "version": "0.3.3",
-      "build": 2026121401,
+      "build": 2026121402,
       "fileName": "PVelocity-Prom2-Patch-0.3.3.jar",
-      "size": 785198,
-      "sha256": "21273e3999ff0e78e9bfa420eec2fd79be12f15da403c9d1580e2f4445c87abe",
-      "downloadUrl": "https://github.com/DrakoraNetwork/DrakoraUpdates/releases/download/pvelocity-0.3.3-2026121401/PVelocity-Prom2-Patch-0.3.3.jar",
+      "size": 808064,
+      "sha256": "174d88153897d911e419099bad4fe020e85a635e5237b1a71466f57b866c7617",
+      "downloadUrl": "https://github.com/DrakoraNetwork/DrakoraUpdates/releases/download/pvelocity-0.3.3-2026121402/PVelocity-Prom2-Patch-0.3.3.jar",
       "startupOnly": true
     },
     {
       "loader": "forge",
       "minecraft": "1.20.1",
       "version": "0.3.3",
-      "build": 2026121401,
+      "build": 2026121402,
       "fileName": "PVelocity-RH-Patch-0.3.3.jar",
-      "size": 813510,
-      "sha256": "482d67908cc925707d3f1cf4b3a88848cb5a1d59f071c953437b5694c6045bb1",
-      "downloadUrl": "https://github.com/DrakoraNetwork/DrakoraUpdates/releases/download/pvelocity-0.3.3-2026121401/PVelocity-RH-Patch-0.3.3.jar",
+      "size": 836180,
+      "sha256": "8062f5797ea802aba5f62085379a6a5fbb81d71881e334523da785121fa9f312",
+      "downloadUrl": "https://github.com/DrakoraNetwork/DrakoraUpdates/releases/download/pvelocity-0.3.3-2026121402/PVelocity-RH-Patch-0.3.3.jar",
       "startupOnly": true
     },
     {
       "loader": "neoforge",
       "minecraft": "1.21.1",
       "version": "0.3.3",
-      "build": 2026121401,
+      "build": 2026121402,
       "fileName": "PVelocity-ATM10-Patch-0.3.3.jar",
-      "size": 640692,
-      "sha256": "4c959a9bfd8db96300ee4fd8d9c66b2c6a9b80b1f3283c0425b21faeee8d8244",
-      "downloadUrl": "https://github.com/DrakoraNetwork/DrakoraUpdates/releases/download/pvelocity-0.3.3-2026121401/PVelocity-ATM10-Patch-0.3.3.jar",
+      "size": 663001,
+      "sha256": "e283e2a8dffc4be8de599325e4058677b5e2ba1160e01484c215b7a1c8b4bed3",
+      "downloadUrl": "https://github.com/DrakoraNetwork/DrakoraUpdates/releases/download/pvelocity-0.3.3-2026121402/PVelocity-ATM10-Patch-0.3.3.jar",
       "startupOnly": true
     }
   ],
@@ -112,5 +112,76 @@
     "directPort": 25829,
     "relayHost": "194.54.88.34",
     "relayPort": 25567
+  },
+  "staffPack": {
+    "schemaVersion": 1,
+    "matchUuidHashes": [
+      "176161e067046bc35ae428ec51a7cbb22aea2a640abef9839ba23fecc6416d0f",
+      "252c3e99a285682e5b81598d62804f6e5f8891f7239e0f2793476fc18b453049",
+      "465e97044583abe8a070480ea2aef5510adba8175d197be3ba2a003a7a8e58f5",
+      "477240f05a5463e97452202456c43e56967934e7233b276257b30c81e75ad07b",
+      "865d445fe064a4eea38364b77a57b3aca38f22df0be9fbd80d0a994588dee679",
+      "a86e6af69f83eec6f3e3dde83a85e0ffecba9c04e4c51738707a2226b8126c38",
+      "af6271d46bfff7342859dffd3f8d0ff923f37a876d59287e5d2a22c857b41bc2",
+      "ba93b22e332ff448b6049b173e1a0702efcdcdf9c3c869c8b9d3358beb037377",
+      "bb93d9086fe201edc1ef048165b753f1b1db59c33cc9d29173ff96a2c894efe8",
+      "be24214f196772810ef942a8a35481a26f7a41618e1d38743cd76cdb35dbae63",
+      "d0de171e730aa98dccbff8511d32a60f65789f449787586b62a5ea890c863f60",
+      "e3cf5435ce52c2151b84102a3116954ffd3e5ae675065c90019ddbb0763e1bd7",
+      "e6a7f12fe5395f442afca9082406e3f03e95446e61c1064db08d54240da320cb",
+      "e98627ee8f5ce34555f46202846ad20023a9abe4d1cae80f6559ed42f6400732",
+      "f2443b714ff62def021ad2e53ca66f468cc12e7bd2b9476a5a0600d43ef4f532",
+      "f57c9942cb3bc89b10e5344021245afde1474d2049bbe4172231f78ba913f203"
+    ],
+    "matchNameHashes": [
+      "273cc88cfbdc669719c24513fc05606b882e3d3009b537cbe86b788d28b3d0f9",
+      "352753ea65b18c2b1ea78262ca84ed0cd2fff6ef5a1966cccd7b3c13825193f6",
+      "4aa9eeabe0d31d5bd795e57b24e6ea9b0215e95735219280440868392a20c6a1",
+      "4e29c3786cece7a90a9c2ad6319a0edb5f50ded7915482efec3aacbbe369d4ad",
+      "833214c5e16f4a64f136fc78823c8ac2f8ff001a77a9e8fecaa226d496a2e7ea",
+      "95f5d058ccc994238d1e090111ccf4f8f103eec1de7e1e471651d7f4de7d7d3c",
+      "9a2eeec32cafe6042651619be547715cfad82bcce3112580a377b826f4371487",
+      "9b28c92764f9a2afe6e9168ee81b2f9aa03bb0c04e974e3ca4f82d7148343ed3",
+      "a0affde0e18b52cb0c20ec0f8fb7c60d6f092f24889f0e27e66e88e563b7d6a4",
+      "b22a17f956ef6830bc698b5bcdb345939179eb1181943f3e059916841fc816cc",
+      "b29872ef3a69e4d39a3ee105a754a0476907f72137a49c5fe533d88ee67a555c",
+      "b43af3844449f7f07ffb9356c814e419b1ff281d1bcffed713d5da8b18f711e5",
+      "c866ef59b384453520521e03b92042696acd728a06e66c01f967f4a61a76beb2",
+      "d1f8ae9a0eab4e6cfd627c26f4cf83924a9c0b3b4c8f8030dc02e1fe097f20e6",
+      "e0430f03217dc314eabaf7e945c1489625ae485b99518621885ac8f6c5cfe076",
+      "e5a88c0c856f98b6d7d883f24beb84d39c5bc3dd821e7bc344c09ca89ee79a51"
+    ],
+    "releases": [
+      {
+        "loader": "forge",
+        "minecraft": "1.20.1",
+        "version": "0.2.1",
+        "build": 2026121401,
+        "fileName": "DrakoraStaffClient-Forge-0.2.1.jar",
+        "size": 27610906,
+        "sha256": "3503fd2b6ebe76f695e5b4237056ff5253b289c01c82ffa9585d7ceaba9fb35d",
+        "downloadUrl": "https://github.com/DrakoraNetwork/DrakoraUpdates/releases/download/drakorastaffclient-0.2.1-2026121401/DrakoraStaffClient-Forge-0.2.1.jar"
+      },
+      {
+        "loader": "fabric",
+        "minecraft": "1.20.1",
+        "version": "0.2.1",
+        "build": 2026121401,
+        "fileName": "DrakoraStaffClient-Fabric-0.2.1.jar",
+        "size": 27450605,
+        "sha256": "03d753bbf70a171a975b089de4238a19506e98f70839b07351f3041889113317",
+        "downloadUrl": "https://github.com/DrakoraNetwork/DrakoraUpdates/releases/download/drakorastaffclient-0.2.1-2026121401/DrakoraStaffClient-Fabric-0.2.1.jar"
+      },
+      {
+        "loader": "neoforge",
+        "minecraft": "1.21.1",
+        "version": "0.2.1",
+        "build": 2026121401,
+        "fileName": "DrakoraStaffClient-NeoForge-0.2.1.jar",
+        "size": 27377316,
+        "sha256": "33f00e6ef7e683edd5dcdbc44f5df63177a359d0fdebac572f0002f65f4bdeee",
+        "downloadUrl": "https://github.com/DrakoraNetwork/DrakoraUpdates/releases/download/drakorastaffclient-0.2.1-2026121401/DrakoraStaffClient-NeoForge-0.2.1.jar"
+      }
+    ]
   }
 }
