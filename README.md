@@ -8,7 +8,7 @@ The released modpack builds that contain only a fixed endpoint list need one ini
 
 ## Current proxy endpoints
 
-The NA proxy uses `185.213.243.143:25572`, and the EU proxy uses `144.76.99.105:25829`. Players should connect through `play.drakora.org` or the regional Drakora hostnames. The retired node-1, UltraServers, and PebbleHost proxy addresses are no longer advertised.
+The NA proxies use `163.123.60.26:25570` (primary) and `185.213.243.143:25572` (standby), and the EU proxy uses `144.76.99.105:25829`. Players should connect through `play.drakora.org` or the regional Drakora hostnames. The retired node-1, UltraServers, and PebbleHost proxy addresses are no longer advertised.
 
 The previous public configuration URL remains a signed bootstrap recovery source for installed clients.
 

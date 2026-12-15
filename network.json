@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "revision": 2026121401,
+  "revision": 2026121402,
   "domains": [
     "drakora.org",
     "drakora-network.net"
@@ -40,6 +40,18 @@
       "host": "194.54.88.34",
       "ports": [
         25567
+      ]
+    },
+    {
+      "host": "163.123.60.26",
+      "ports": [
+        25570
+      ]
+    },
+    {
+      "host": "194.54.88.40",
+      "ports": [
+        25571
       ]
     }
   ],
