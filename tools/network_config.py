@@ -12,8 +12,22 @@ import tempfile
 import urllib.parse
 
 MAX_BYTES = 256 * 1024
+MAX_STAFF_BYTES = 64 * 1024 * 1024
 VERSION = re.compile(r"(?:0|[1-9][0-9]{0,8})\.(?:0|[1-9][0-9]{0,8})\.(?:0|[1-9][0-9]{0,8})")
 DOMAIN = re.compile(r"[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?(?:\.[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?)+")
+SHA256_LOWER = re.compile(r"[a-f0-9]{64}")
+
+PATCH_PREFIXES = {
+    ("forge", "1.20.1"): "PVelocity-RH-Patch-",
+    ("fabric", "1.20.1"): "PVelocity-Prom2-Patch-",
+    ("neoforge", "1.21.1"): "PVelocity-ATM10-Patch-",
+}
+
+STAFF_PREFIXES = {
+    ("forge", "1.20.1"): "DrakoraStaffClient-Forge-",
+    ("fabric", "1.20.1"): "DrakoraStaffClient-Fabric-",
+    ("neoforge", "1.21.1"): "DrakoraStaffClient-NeoForge-",
+}
 
 
 def require(condition, message):
@@ -81,6 +95,33 @@ def sequence(root, name, maximum, empty=False):
     return values
 
 
+def validate_release_entry(release, prefixes, max_size, downloads):
+    require(isinstance(release, dict), "Invalid release")
+    prefix = prefixes.get((release.get("loader"), release.get("minecraft")))
+    require(prefix is not None, "Unsupported release target")
+    version = release.get("version")
+    require(isinstance(version, str) and VERSION.fullmatch(version), "Invalid release version")
+    require(release.get("fileName") == prefix + version + ".jar", "Wrong release filename")
+    integer(release.get("size"), 1, max_size)
+    integer(release.get("build", 0), 0, 9223372036854775807)
+    require(isinstance(release.get("sha256"), str) and re.fullmatch(r"[a-fA-F0-9]{64}", release["sha256"]),
+            "Invalid checksum")
+    uri = https(release["downloadUrl"])
+    allowed = False
+    for root_uri in downloads:
+        if uri.hostname == root_uri.hostname and uri.path.startswith(root_uri.path) and "%" not in uri.path:
+            suffix = uri.path[len(root_uri.path):].split("/")
+            allowed |= (len(suffix) == 2 and re.fullmatch(r"[A-Za-z0-9._-]{1,128}", suffix[0])
+                        and suffix[0] not in (".", "..") and suffix[1] == release["fileName"])
+    require(allowed, "Release download is outside signed download roots")
+
+
+def validate_hash_list(values, label):
+    require(len(set(values)) == len(values), "Duplicate " + label)
+    for item in values:
+        require(isinstance(item, str) and SHA256_LOWER.fullmatch(item), "Invalid " + label)
+
+
 def validate(root):
     require(isinstance(root, dict), "Expected configuration object")
     integer(root.get("schemaVersion"), 1, 1)
@@ -123,28 +164,7 @@ def validate(root):
     require(project.hostname == "www.curseforge.com" and re.fullmatch(r"/minecraft/mc-mods/[a-z0-9-]+", project.path),
             "Invalid CurseForge project")
     for release in sequence(root, "releases", 128, empty=True):
-        require(isinstance(release, dict), "Invalid release")
-        prefixes = {
-            ("forge", "1.20.1"): "PVelocity-RH-Patch-",
-            ("fabric", "1.20.1"): "PVelocity-Prom2-Patch-",
-            ("neoforge", "1.21.1"): "PVelocity-ATM10-Patch-",
-        }
-        prefix = prefixes.get((release.get("loader"), release.get("minecraft")))
-        require(prefix is not None, "Unsupported release target")
-        version = release.get("version")
-        require(isinstance(version, str) and VERSION.fullmatch(version), "Invalid release version")
-        require(release.get("fileName") == prefix + version + ".jar", "Wrong release filename")
-        integer(release.get("size"), 1, 8 * 1024 * 1024)
-        integer(release.get("build", 0), 0, 9223372036854775807)
-        require(isinstance(release.get("sha256"), str) and re.fullmatch(r"[a-fA-F0-9]{64}", release["sha256"]), "Invalid checksum")
-        uri = https(release["downloadUrl"])
-        allowed = False
-        for root_uri in downloads:
-            if uri.hostname == root_uri.hostname and uri.path.startswith(root_uri.path) and "%" not in uri.path:
-                suffix = uri.path[len(root_uri.path):].split("/")
-                allowed |= (len(suffix) == 2 and re.fullmatch(r"[A-Za-z0-9._-]{1,128}", suffix[0])
-                            and suffix[0] not in (".", "..") and suffix[1] == release["fileName"])
-        require(allowed, "Release download is outside signed download roots")
+        validate_release_entry(release, PATCH_PREFIXES, 8 * 1024 * 1024, downloads)
         startup_only = release.get("startupOnly", False)
         require(type(startup_only) is bool, "Invalid startup-only release flag")
         if startup_only:
@@ -153,6 +173,14 @@ def validate(root):
             uri = https(release["curseforgeUrl"])
             require(uri.hostname == project.hostname and re.fullmatch(re.escape(project.path) + r"/files/[1-9][0-9]*", uri.path),
                     "Release must link to the selected CurseForge project")
+    staff_pack = root.get("staffPack")
+    if staff_pack is not None:
+        require(isinstance(staff_pack, dict), "Invalid staff pack configuration")
+        integer(staff_pack.get("schemaVersion"), 1, 1)
+        validate_hash_list(sequence(staff_pack, "matchUuidHashes", 256, empty=True), "staff UUID hash")
+        validate_hash_list(sequence(staff_pack, "matchNameHashes", 256, empty=True), "staff name hash")
+        for release in sequence(staff_pack, "releases", 32, empty=True):
+            validate_release_entry(release, STAFF_PREFIXES, MAX_STAFF_BYTES, downloads)
     return root
 
 
