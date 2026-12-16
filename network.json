@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "revision": 2026121601,
+  "revision": 2026121602,
   "domains": [
     "drakora.org",
     "drakora-network.net"
@@ -75,33 +75,33 @@
       "loader": "fabric",
       "minecraft": "1.20.1",
       "version": "0.3.3",
-      "build": 2026121601,
+      "build": 2026121602,
       "fileName": "PVelocity-Prom2-Patch-0.3.3.jar",
-      "size": 863251,
-      "sha256": "798dc06de803de474884567a4881d825f06ffa784bea3a3530c8fb4bc9905fcc",
-      "downloadUrl": "https://github.com/DrakoraNetwork/DrakoraUpdates/releases/download/pvelocity-0.3.3-2026121601/PVelocity-Prom2-Patch-0.3.3.jar",
+      "size": 863950,
+      "sha256": "398883cc2dc5d7a12a6b47bcc428c29b989f8b1b03f352ec9686879b950af34a",
+      "downloadUrl": "https://github.com/DrakoraNetwork/DrakoraUpdates/releases/download/pvelocity-0.3.3-2026121602/PVelocity-Prom2-Patch-0.3.3.jar",
       "startupOnly": true
     },
     {
       "loader": "forge",
       "minecraft": "1.20.1",
       "version": "0.3.3",
-      "build": 2026121601,
+      "build": 2026121602,
       "fileName": "PVelocity-RH-Patch-0.3.3.jar",
-      "size": 891267,
-      "sha256": "99f494ac64617bef5f074cc7d8aaef8093e245d4277646006f1632c06a1826cd",
-      "downloadUrl": "https://github.com/DrakoraNetwork/DrakoraUpdates/releases/download/pvelocity-0.3.3-2026121601/PVelocity-RH-Patch-0.3.3.jar",
+      "size": 891971,
+      "sha256": "b3224de63e6bf98b4a4c2bbc210de0a9479d239841c5c276d6d9c25c06358522",
+      "downloadUrl": "https://github.com/DrakoraNetwork/DrakoraUpdates/releases/download/pvelocity-0.3.3-2026121602/PVelocity-RH-Patch-0.3.3.jar",
       "startupOnly": true
     },
     {
       "loader": "neoforge",
       "minecraft": "1.21.1",
       "version": "0.3.3",
-      "build": 2026121601,
+      "build": 2026121602,
       "fileName": "PVelocity-ATM10-Patch-0.3.3.jar",
-      "size": 717649,
-      "sha256": "50b993a71e94b0e5b3276a1664b44be76b0b2452b959d8772f41d68c5ee35a23",
-      "downloadUrl": "https://github.com/DrakoraNetwork/DrakoraUpdates/releases/download/pvelocity-0.3.3-2026121601/PVelocity-ATM10-Patch-0.3.3.jar",
+      "size": 718348,
+      "sha256": "dac363ad5968cae2c5d1fe9aa915cd34c79488dcbecab87ea02a22af9436b9e8",
+      "downloadUrl": "https://github.com/DrakoraNetwork/DrakoraUpdates/releases/download/pvelocity-0.3.3-2026121602/PVelocity-ATM10-Patch-0.3.3.jar",
       "startupOnly": true
     }
   ],
