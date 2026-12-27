@@ -19,6 +19,7 @@ SHA256_LOWER = re.compile(r"[a-f0-9]{64}")
 
 PATCH_PREFIXES = {
     ("forge", "1.20.1"): "PVelocity-RH-Patch-",
+    ("forge-overstars", "1.20.1"): "PVelocity-OverStars-Patch-",
     ("fabric", "1.20.1"): "PVelocity-Prom2-Patch-",
     ("neoforge", "1.21.1"): "PVelocity-ATM10-Patch-",
 }

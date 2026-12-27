@@ -114,6 +114,40 @@ class ConfigurationTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             CONFIG.validate({**config, "releases": [wrong_prefix]})
 
+    def test_forge_overstars_coexists_with_forge_rh_release_target(self):
+        config = json.loads((ROOT / "network.json").read_text())
+        rh_name = "PVelocity-RH-Patch-0.3.6.jar"
+        overstars_name = "PVelocity-OverStars-Patch-0.3.6.jar"
+        rh_release = {
+            "loader": "forge",
+            "minecraft": "1.20.1",
+            "version": "0.3.6",
+            "build": 2026122601,
+            "fileName": rh_name,
+            "size": 1024,
+            "sha256": "a" * 64,
+            "downloadUrl": config["downloadRoots"][0] + "pvelocity-0.3.6-2026122601/" + rh_name,
+            "startupOnly": True,
+        }
+        overstars_release = {
+            "loader": "forge-overstars",
+            "minecraft": "1.20.1",
+            "version": "0.3.6",
+            "build": 2026122601,
+            "fileName": overstars_name,
+            "size": 2048,
+            "sha256": "b" * 64,
+            "downloadUrl": config["downloadRoots"][0] + "pvelocity-0.3.6-2026122601/" + overstars_name,
+            "startupOnly": True,
+        }
+        config["releases"] = [rh_release, overstars_release]
+        CONFIG.validate(config)
+        self.assertEqual(CONFIG.legacy_feed(config), {"schemaVersion": 1, "releases": []})
+
+        wrong_prefix = {**overstars_release, "fileName": rh_name}
+        with self.assertRaises(ValueError):
+            CONFIG.validate({**config, "releases": [wrong_prefix]})
+
     def test_staff_pack_validation_and_backwards_compatibility(self):
         config = json.loads((ROOT / "network.json").read_text())
         staff_name = "DrakoraStaffClient-NeoForge-0.2.0.jar"
