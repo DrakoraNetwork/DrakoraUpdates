@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "revision": 2026122702,
+  "revision": 2026122801,
   "domains": [
     "drakora.org",
     "drakora-network.net"
@@ -75,44 +75,44 @@
       "loader": "fabric",
       "minecraft": "1.20.1",
       "version": "0.3.6",
-      "build": 2026122701,
+      "build": 2026122801,
       "fileName": "PVelocity-Prom2-Patch-0.3.6.jar",
-      "size": 918816,
-      "sha256": "d51df6ca14ff149fc087452677a906d942e9ed1398c7572e04916fcec5fd83b6",
-      "downloadUrl": "https://github.com/DrakoraNetwork/DrakoraUpdates/releases/download/pvelocity-0.3.6-2026122701/PVelocity-Prom2-Patch-0.3.6.jar",
+      "size": 920675,
+      "sha256": "0f1ea79a515cb15113e165af12649d96074ffe364f1dcba43862c3f5969f2ce5",
+      "downloadUrl": "https://github.com/DrakoraNetwork/DrakoraUpdates/releases/download/pvelocity-0.3.6-2026122801/PVelocity-Prom2-Patch-0.3.6.jar",
       "startupOnly": true
     },
     {
       "loader": "forge",
       "minecraft": "1.20.1",
       "version": "0.3.6",
-      "build": 2026122702,
+      "build": 2026122801,
       "fileName": "PVelocity-RH-Patch-0.3.6.jar",
-      "size": 982886,
-      "sha256": "569052e9f504bf73e5e684f930026489421e42ef2948b074d93a19d837d00098",
-      "downloadUrl": "https://github.com/DrakoraNetwork/DrakoraUpdates/releases/download/pvelocity-0.3.6-2026122702/PVelocity-RH-Patch-0.3.6.jar",
+      "size": 984731,
+      "sha256": "8d19e657ef0bfb364f4c7d315e757bc58a362e17e19049255477aed14c8114ba",
+      "downloadUrl": "https://github.com/DrakoraNetwork/DrakoraUpdates/releases/download/pvelocity-0.3.6-2026122801/PVelocity-RH-Patch-0.3.6.jar",
       "startupOnly": true
     },
     {
       "loader": "forge-overstars",
       "minecraft": "1.20.1",
       "version": "0.3.6",
-      "build": 2026122702,
+      "build": 2026122801,
       "fileName": "PVelocity-OverStars-Patch-0.3.6.jar",
-      "size": 982900,
-      "sha256": "d2d1e18315ab46b69d49f3602c9417dde5b238b46aacad47eaca1dda8365b3b6",
-      "downloadUrl": "https://github.com/DrakoraNetwork/DrakoraUpdates/releases/download/pvelocity-0.3.6-2026122702/PVelocity-OverStars-Patch-0.3.6.jar",
+      "size": 984745,
+      "sha256": "394db59dd280c53185c7d3c663893df971480a47f62949870f69cc95ca8ab4e2",
+      "downloadUrl": "https://github.com/DrakoraNetwork/DrakoraUpdates/releases/download/pvelocity-0.3.6-2026122801/PVelocity-OverStars-Patch-0.3.6.jar",
       "startupOnly": true
     },
     {
       "loader": "neoforge",
       "minecraft": "1.21.1",
       "version": "0.3.6",
-      "build": 2026122701,
+      "build": 2026122801,
       "fileName": "PVelocity-ATM10-Patch-0.3.6.jar",
-      "size": 735434,
-      "sha256": "9beb40675cb6e4abd693c2cfc1b1997b93bdfe415c1d6615deb7a5b3ab8e35e9",
-      "downloadUrl": "https://github.com/DrakoraNetwork/DrakoraUpdates/releases/download/pvelocity-0.3.6-2026122701/PVelocity-ATM10-Patch-0.3.6.jar",
+      "size": 737214,
+      "sha256": "6a493417d51f593ef1470864bd588a03f3b262e682df4df140c69fd50ef5cfc7",
+      "downloadUrl": "https://github.com/DrakoraNetwork/DrakoraUpdates/releases/download/pvelocity-0.3.6-2026122801/PVelocity-ATM10-Patch-0.3.6.jar",
       "startupOnly": true
     }
   ],
