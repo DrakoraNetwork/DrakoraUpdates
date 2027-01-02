@@ -1,6 +1,8 @@
 # Drakora client configuration
 
-Public network configuration and release metadata for the Drakora player mod and staff client packs on Minecraft 1.20.1 and 1.21.1. Mod source and private signing keys remain private.
+Public signed network routing and endpoint configuration for `ProgressiveVelocity` on Minecraft 1.20.1 and 1.21.1. Mod source and private signing keys remain private.
+
+`ProgressiveVelocity 0.3.7+` distributes all mod updates exclusively through moderated CurseForge (`project 1717834`) and Modrinth (`fcXYNtAi`) releases with player consent and opt-out (`/clientmod`). `network.signed.json` no longer distributes client or staff `.jar` downloads.
 
 Clients supporting signed configuration fetch [network.signed.json](https://raw.githubusercontent.com/DrakoraNetwork/DrakoraUpdates/main/network.signed.json) at startup, before opening a new connection, and periodically while running. A connector waits at most 4.5 seconds for a refresh. Network requests run outside the render and packet threads. Unavailable or invalid responses preserve the last verified configuration, with a bundled configuration available for the first offline launch.
 
@@ -23,15 +25,13 @@ The previous public configuration URL remains a signed bootstrap recovery source
 | `domains` | Network domain roots, including their subdomains. |
 | `addresses` | Trusted numeric IP addresses and their exact permitted ports. Hostnames cannot substitute for this check. |
 | `configurationSources` | Ordered HTTPS configuration sources. The bundled bootstrap URL remains a recovery source. |
-| `downloadRoots` | HTTPS release download roots ending in `/`. Downloads must have exactly a release tag and filename below a root. |
-| `downloadRedirectHosts` | HTTPS hosts allowed to serve redirected release assets. |
-| `curseforgeProject` | Official CurseForge project URL used to validate release links. |
-| `releases` | Published player releases. An empty array advertises no update. |
-| `staffPack` | Optional staff client pack catalog (`matchUuidHashes`, `matchNameHashes`, and per-loader `releases`). Verified PVelocity `0.3.3+` clients auto-sync the matching JAR only for matched/server-verified staff accounts, while `DrakoraStaffClient 0.2.1+` refuses to enable its features without live Velocity staff confirmation. |
+| `downloadRoots` | Optional legacy HTTPS release download roots ending in `/`. Omitted because `network.signed.json` no longer distributes client or staff `.jar` downloads. |
+| `downloadRedirectHosts` | Optional legacy HTTPS hosts for redirected release assets. Omitted alongside `downloadRoots`. |
+| `curseforgeProject` | Official CurseForge project URL (`https://www.curseforge.com/minecraft/mc-mods/progressivevelocity`). |
+| `releases` | Legacy release array, kept as `[]` so `network.signed.json` advertises no `.jar` downloads. |
+| `staffPack` | Retired optional staff client pack catalog, omitted because `network.signed.json` no longer distributes client or staff `.jar` downloads. |
 
-A release records `loader`, `minecraft`, `version`, `fileName`, `size`, `sha256`, and `downloadUrl`. The optional `build` number distinguishes patches with the same version. Legacy clients match it against the JAR's embedded `assets/progressivevelocity/release.properties`. Downloads must use the matching loader, Minecraft version, archive identity, byte count, checksum and signed location.
-
-`updates.json` lists releases for older updater implementations. These releases require both a GitHub download and a CurseForge file page. A GitHub release marked `"startupOnly": true` omits `curseforgeUrl` and appears only in the signed catalog used by the startup bootstrap.
+`releases` remains `[]` and `updates.json` stays `{"schemaVersion": 1, "releases": []}` for compatibility with older clients. `ProgressiveVelocity 0.3.7+` distributes all mod updates exclusively through moderated CurseForge (`project 1717834`) and Modrinth (`fcXYNtAi`) releases rather than GitHub Releases `.jar` entries.
 
 ## Publish a configuration change
 
@@ -51,9 +51,9 @@ Editing the plain JSON alone does not activate a change. Never upload the privat
 
 ## Client updates
 
-Update notices appear only on the verified Drakora network. The player chooses whether to install. Downloads have a fixed deadline and byte limit. A failed check retries; a missing player or screen does not consume the notice. Installation replaces the actual loader reported mod path and keeps a backup with a `.bak` suffix, so a second mod copy is not loaded.
+`ProgressiveVelocity 0.3.7+` distributes all mod updates exclusively through moderated CurseForge (`project 1717834`) and Modrinth (`fcXYNtAi`) releases with player consent and opt-out (`/clientmod`). `network.signed.json` no longer distributes client or staff `.jar` downloads, and both `releases` and `updates.json` remain empty (`[]`).
 
-The running JAR stays untouched on every operating system. A separate installer waits for Minecraft to exit, verifies that the original and downloaded files are unchanged, and performs the atomic replacement. This also handles the loaded archive lock on Windows. Close Minecraft before reopening it. A launcher changed file, invalid download, lost authorization before preparation, or unsupported atomic replacement preserves the original. A failed deferred attempt leaves its prepared files and `.drakora-update-result.properties` beside the mod for diagnosis and manual recovery.
+When a player consents to an update from CurseForge or Modrinth, installation verifies the moderated release metadata and replaces the loader-reported mod path after Minecraft exits, keeping a `.bak` backup so a second mod copy is not loaded. Players can opt out or manage client update notices at any time with `/clientmod`.
 
 ## Russian connection route
 
