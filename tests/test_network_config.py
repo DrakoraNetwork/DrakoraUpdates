@@ -63,13 +63,16 @@ class ConfigurationTests(unittest.TestCase):
 
     def test_startup_only_release_is_excluded_from_legacy_feed(self):
         config = json.loads((ROOT / "network.json").read_text())
+        download_root = config.setdefault(
+            "downloadRoots", ["https://github.com/DrakoraNetwork/DrakoraUpdates/releases/download/"]
+        )[0]
         name = "PVelocity-Prom2-Patch-0.3.1.jar"
         release = {"loader": "fabric", "minecraft": "1.20.1", "version": "0.3.1", "fileName": name,
                    "size": 1024, "sha256": "a" * 64,
-                   "downloadUrl": config["downloadRoots"][0] + "prom2-0.3.1/" + name}
+                   "downloadUrl": download_root + "prom2-0.3.1/" + name}
         legacy_name = "PVelocity-Prom2-Patch-0.2.12.jar"
         legacy = {**release, "version": "0.2.12", "fileName": legacy_name,
-                  "downloadUrl": config["downloadRoots"][0] + "prom2-0.2.12/" + legacy_name,
+                  "downloadUrl": download_root + "prom2-0.2.12/" + legacy_name,
                   "curseforgeUrl": config["curseforgeProject"] + "/files/12345"}
         release["startupOnly"] = True
         config["releases"] = [release, legacy]
@@ -91,6 +94,9 @@ class ConfigurationTests(unittest.TestCase):
 
     def test_neoforge_1_21_1_atm10_release_target(self):
         config = json.loads((ROOT / "network.json").read_text())
+        download_root = config.setdefault(
+            "downloadRoots", ["https://github.com/DrakoraNetwork/DrakoraUpdates/releases/download/"]
+        )[0]
         name = "PVelocity-ATM10-Patch-0.3.2.jar"
         release = {
             "loader": "neoforge",
@@ -100,7 +106,7 @@ class ConfigurationTests(unittest.TestCase):
             "fileName": name,
             "size": 615993,
             "sha256": "162c9680f53260e4689988fdbb84d7a8653a058ead651b23eb467dd8967cbdec",
-            "downloadUrl": config["downloadRoots"][0] + "pvelocity-0.3.2-2026121401/" + name,
+            "downloadUrl": download_root + "pvelocity-0.3.2-2026121401/" + name,
             "startupOnly": True,
         }
         config["releases"] = [release]
@@ -116,6 +122,9 @@ class ConfigurationTests(unittest.TestCase):
 
     def test_forge_overstars_coexists_with_forge_rh_release_target(self):
         config = json.loads((ROOT / "network.json").read_text())
+        download_root = config.setdefault(
+            "downloadRoots", ["https://github.com/DrakoraNetwork/DrakoraUpdates/releases/download/"]
+        )[0]
         rh_name = "PVelocity-RH-Patch-0.3.6.jar"
         overstars_name = "PVelocity-OverStars-Patch-0.3.6.jar"
         rh_release = {
@@ -126,7 +135,7 @@ class ConfigurationTests(unittest.TestCase):
             "fileName": rh_name,
             "size": 1024,
             "sha256": "a" * 64,
-            "downloadUrl": config["downloadRoots"][0] + "pvelocity-0.3.6-2026122601/" + rh_name,
+            "downloadUrl": download_root + "pvelocity-0.3.6-2026122601/" + rh_name,
             "startupOnly": True,
         }
         overstars_release = {
@@ -137,7 +146,7 @@ class ConfigurationTests(unittest.TestCase):
             "fileName": overstars_name,
             "size": 2048,
             "sha256": "b" * 64,
-            "downloadUrl": config["downloadRoots"][0] + "pvelocity-0.3.6-2026122601/" + overstars_name,
+            "downloadUrl": download_root + "pvelocity-0.3.6-2026122601/" + overstars_name,
             "startupOnly": True,
         }
         config["releases"] = [rh_release, overstars_release]
@@ -150,6 +159,9 @@ class ConfigurationTests(unittest.TestCase):
 
     def test_staff_pack_validation_and_backwards_compatibility(self):
         config = json.loads((ROOT / "network.json").read_text())
+        download_root = config.setdefault(
+            "downloadRoots", ["https://github.com/DrakoraNetwork/DrakoraUpdates/releases/download/"]
+        )[0]
         staff_name = "DrakoraStaffClient-NeoForge-0.2.0.jar"
         config["staffPack"] = {
             "schemaVersion": 1,
@@ -164,7 +176,7 @@ class ConfigurationTests(unittest.TestCase):
                     "fileName": staff_name,
                     "size": 28 * 1024 * 1024,
                     "sha256": "c" * 64,
-                    "downloadUrl": config["downloadRoots"][0] + "staffclient-0.2.0-2026121501/" + staff_name,
+                    "downloadUrl": download_root + "staffclient-0.2.0-2026121501/" + staff_name,
                 }
             ],
         }
@@ -180,6 +192,53 @@ class ConfigurationTests(unittest.TestCase):
         bad_hash["staffPack"]["matchUuidHashes"] = ["NOT_HEX"]
         with self.assertRaises(ValueError):
             CONFIG.validate(bad_hash)
+
+    def test_retired_github_jar_catalog_allows_omitted_download_roots_and_staff_pack(self):
+        config = json.loads((ROOT / "network.json").read_text())
+        config.pop("downloadRoots", None)
+        config.pop("downloadRedirectHosts", None)
+        config.pop("staffPack", None)
+        config["releases"] = []
+        CONFIG.validate(config)
+        self.assertEqual(CONFIG.legacy_feed(config), {"schemaVersion": 1, "releases": []})
+
+        with_release = json.loads(json.dumps(config))
+        with_release["releases"] = [
+            {
+                "loader": "fabric",
+                "minecraft": "1.20.1",
+                "version": "0.3.6",
+                "build": 2027010202,
+                "fileName": "PVelocity-Prom2-Patch-0.3.6.jar",
+                "size": 1024,
+                "sha256": "a" * 64,
+                "downloadUrl": "https://github.com/DrakoraNetwork/DrakoraUpdates/releases/download/pvelocity-0.3.6-2027010202/PVelocity-Prom2-Patch-0.3.6.jar",
+                "startupOnly": True,
+            }
+        ]
+        with self.assertRaises(ValueError):
+            CONFIG.validate(with_release)
+
+        with_staff_release = json.loads(json.dumps(config))
+        with_staff_release["staffPack"] = {
+            "schemaVersion": 1,
+            "matchUuidHashes": ["a" * 64],
+            "matchNameHashes": ["b" * 64],
+            "releases": [
+                {
+                    "loader": "neoforge",
+                    "minecraft": "1.21.1",
+                    "version": "0.2.3",
+                    "build": 2026121501,
+                    "fileName": "DrakoraStaffClient-NeoForge-0.2.3.jar",
+                    "size": 1024,
+                    "sha256": "c" * 64,
+                    "downloadUrl": "https://github.com/DrakoraNetwork/DrakoraUpdates/releases/download/drakorastaffclient-0.2.3-2026121501/DrakoraStaffClient-NeoForge-0.2.3.jar",
+                }
+            ],
+        }
+        with self.assertRaises(ValueError):
+            CONFIG.validate(with_staff_release)
 
 
 if __name__ == "__main__":

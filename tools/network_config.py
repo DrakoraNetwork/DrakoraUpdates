@@ -156,8 +156,10 @@ def validate(root):
                 for base in domains) for host in hosts), "Invalid tunnel entry host")
     for value in sequence(root, "configurationSources", 4):
         https(value)
-    downloads = [https(value) for value in sequence(root, "downloadRoots", 8)]
-    require(all(uri.path.endswith("/") and "%" not in uri.path for uri in downloads), "Invalid download root")
+    downloads = []
+    if "downloadRoots" in root:
+        downloads = [https(value) for value in sequence(root, "downloadRoots", 8)]
+        require(all(uri.path.endswith("/") and "%" not in uri.path for uri in downloads), "Invalid download root")
     if "downloadRedirectHosts" in root:
         for value in sequence(root, "downloadRedirectHosts", 8):
             domain(value)
